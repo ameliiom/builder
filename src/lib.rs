@@ -30,10 +30,12 @@ use mod_api::prelude::*;
 pub(crate) const MOD_ID: &str = "builder";
 /// `builder:placed`: every block a shape places (Building experience Skills can't see: `place_block` fires no place event).
 pub(crate) const PLACED: &str = "placed";
-/// The mode key: Z, free in vanilla and the other mods (B opens Horizon's emote wheel, Y a mod screen;
+/// The mode key: J, free in the game, Horizon and the other mods (Z is Horizon's zoom, B its emote wheel, Y a mod screen;
 /// measured 2026-11-25). Undo: U, free as well.
 const MODE_KEY: &str = "mode";
 const UNDO_KEY: &str = "undo";
+/// The HUD layer of the mode mark beside the hotbar.
+const MARK_LAYER: &str = "builder:mode";
 
 fn on_key(request: payloads::Key, cx: &mut dyn IPayloadContext) -> Result<(), String> {
     let p: PlayerRef = cx.player().map_err(|e| format!("{e:?}"))?;
@@ -54,6 +56,7 @@ fn on_start(view: payloads::Start, _: &mut dyn IPayloadContext) -> Result<(), St
         _ => None,
     };
     client::start(start);
+    client::mode(shape::Mode::ALL.get(view.current.0.max(0) as usize).copied().unwrap_or_default());
     Ok(())
 }
 
@@ -63,7 +66,7 @@ pub struct Mod;
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
-        for (name, default, label) in [(MODE_KEY, "key.keyboard.z", "key.builder.mode"), (UNDO_KEY, "key.keyboard.u", "key.builder.undo")] {
+        for (name, default, label) in [(MODE_KEY, "key.keyboard.j", "key.builder.mode"), (UNDO_KEY, "key.keyboard.u", "key.builder.undo")] {
             let mut key = KeyRegistration::new(name, default);
             key.label = label.into();
             r.register_key_mapping(key);
@@ -95,6 +98,17 @@ impl Hooks for Mod {
             && let Err(e) = token.send(host, &payloads::Key { presses: VarInt(presses), undo })
         {
             eprintln!("[builder] sending a key: {e:?}");
+        }
+    }
+
+    /// The mode's mark beside the hotbar, drawn with the hotbar.
+    fn register_gui_layers(&self, _: &RegistrationContext, event: &mut mod_api::RegisterGuiLayersEvent<'_>) {
+        event.layers.push(mod_api::GuiLayer { id: MARK_LAYER.into(), placement: mod_api::GuiLayerPlacement::Above("minecraft:hotbar".into()) });
+    }
+
+    fn gui_layer_draw(&self, host: &dyn ClientHost, event: &mut mod_api::GuiLayerDrawEvent<'_>) {
+        if event.layer == MARK_LAYER && host.playing() {
+            client::draw_mark(host, event.draw);
         }
     }
 

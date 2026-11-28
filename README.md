@@ -3,7 +3,7 @@
 For [Horizon](https://playhorizon.dev) (Minecraft: Java Edition 26.3 in Rust). Place a block, then another further on: a line, a wall or a floor of that block fills the space between, as you placed it (stairs keep their facing), paid from your inventory. English and Arabic.
 
 ## How it plays
-- **Z** steps the mode: off, line, wall, floor (the action bar names it). Off is the game's own placing.
+- **J** steps the mode: off, line, wall, floor. While a mode is on, a slot right of your hotbar (the game's off-hand slot look) shows it: a rail for a line, a wall for a wall, a carpet for a floor. Off is the game's own placing, and the slot goes.
 - Place the first block, aim where the last goes: the blocks in between are outlined. Place it and they fill.
 - Only into air or grass and the like, never where someone stands, only where you may build. Out of blocks, it stops.
 - **U** takes your last shape back into your inventory within 10 seconds.

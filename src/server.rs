@@ -62,20 +62,18 @@ pub fn comforts(host: &dyn ServerHost, p: PlayerRef) -> Comforts {
 /// Tells the client the shape waiting for its second block (or none), for its preview.
 fn tell_start(host: &mut dyn ServerHost, p: PlayerRef, start: Option<(Pos, Mode, usize)>) {
     let Some(token) = payloads::START.get() else { return };
+    let index = |mode: Mode| VarInt(Mode::ALL.iter().position(|m| *m == mode).unwrap_or(0) as i32);
+    let current = index(with(|s| s.modes.get(&p.uuid()).copied().unwrap_or_default()));
     let view = match start {
-        Some((at, mode, size)) => StartView {
-            at: at.iter().map(|v| VarInt(*v)).collect(),
-            mode: VarInt(Mode::ALL.iter().position(|m| *m == mode).unwrap_or(0) as i32),
-            size: VarInt(size as i32),
-        },
-        None => StartView { at: Vec::new(), mode: VarInt(0), size: VarInt(0) },
+        Some((at, mode, size)) => StartView { at: at.iter().map(|v| VarInt(*v)).collect(), mode: index(mode), size: VarInt(size as i32), current },
+        None => StartView { at: Vec::new(), mode: VarInt(0), size: VarInt(0), current },
     };
     if let Err(e) = token.send(host, p, &view) {
         eprintln!("[builder] sending the preview: {e:?}");
     }
 }
 
-/// The player pressed the mode key: the next mode they have, named in the action bar.
+/// The player pressed the mode key: the next mode they have, shown by the mark beside the hotbar.
 pub fn next_mode(host: &mut dyn ServerHost, p: PlayerRef) {
     let c = comforts(&*host, p);
     let mode = with(|s| {
@@ -84,8 +82,8 @@ pub fn next_mode(host: &mut dyn ServerHost, p: PlayerRef) {
         s.starts.remove(&p.uuid());
         *m
     });
+    let _ = mode;
     tell_start(host, p, None);
-    let _ = p.action_bar(host, Text::translate(format!("builder.mode.{}", mode.key()), Vec::new()));
 }
 
 /// The held item's id, from the hand slot.
@@ -210,7 +208,9 @@ pub fn undo(host: &mut dyn ServerHost, p: PlayerRef) {
     let (Some(level), Some(air)) = (p.level(&*host), host.block_state_id("minecraft:air")) else { return };
     let mut back = 0;
     for pos in done.placed.iter().rev() {
-        if level.block_state(&*host, *pos) == Some(done.state)
+        // The same block, whatever its state now: stairs, fences, walls and panes change shape as
+        // their neighbours go in, so an exact state match took nothing back.
+        if level.block_state(&*host, *pos).is_some_and(|now| now.block() == done.state.block())
             && level.set_block(host, *pos, air, BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS).is_ok_and(|w| w)
         {
             back += 1;

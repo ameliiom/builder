@@ -18,7 +18,7 @@ A wall, a floor or a long row takes two clicks instead of dozens, for the two of
 
 ## 3. How it plays
 
-- **Mode**: press **Z** (rebindable; B opens Horizon's emote wheel, measured) to step Off → Line → Wall → Floor; the action bar names the mode, as
+- **Mode**: press **J** (rebindable; Z is Horizon's zoom and B its emote wheel, measured) to step Off → Line → Wall → Floor; a mark beside the hotbar shows the mode, as
   vanilla shows a message there. Off is the game's own placing.
 - **Two placements**: the first block you place marks the start; while you aim for the second,
   the shape is outlined; place the second and the space between fills.
@@ -60,7 +60,7 @@ Construction tab; unlocking Bigger Shapes I gave `builder.size.16`, then Walls A
 
 | Case | Result |
 |---|---|
-| Z with no comfort | off and line only (Wall and Floor need the node) |
+| J with no comfort | off and line only (Wall and Floor need the node) |
 | Line of stone bricks, no comfort (8), a cow standing at one block | 8 placed: the cap kept the 8 nearest the first block and the cow's block stayed empty; 8 bricks paid |
 | Floor 5×5 with Walls And Floors and Bigger Shapes II | all 25 in place, 25 bricks paid |
 | U right after | the 23 the shape placed gone, 23 bricks back in the inventory; the 2 placed by hand stay |
@@ -78,3 +78,16 @@ seen in the game); Z, J and U opened nothing. Undo is U.
 | Blocks lost or duplicated | pay before each block is written; refunds on a refused write; undo returns exactly what was placed |
 | Lag on a huge floor | 256 at most, 64 a tick |
 | A block that needs support (torch, door) | only full blocks and stairs, slabs, logs, glass, fences, walls; the rest place one at a time |
+
+## 8. 0.3.2: the mode key, a mark for the mode, and Undo fixed (2026-11-28)
+
+- **Mode key Z → J.** Z is Horizon's own zoom key (`zoomKey:key.keyboard.z` in horizon-extras.txt),
+  which takes the press first: measured, Z changed no mode and the second block filled nothing. J is
+  bound by nothing in the game, Horizon or the other mods.
+- **The mode is shown, not told.** The action-bar line faded and nothing showed the mode afterwards;
+  now, while a mode is on, the game's right off-hand slot (`hud/hotbar_offhand_right`) sits beside
+  the hotbar holding the mode's icon (a rail for a line, a cobblestone wall for a wall, a white
+  carpet for a floor). The server sends the mode with the preview (`Start.current`).
+- **Undo took nothing back.** It removed a block only when its state still equalled the first
+  block's, but stairs, fences, walls and panes change shape as their neighbours go in; it now
+  matches the block itself.

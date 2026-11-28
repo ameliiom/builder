@@ -16,6 +16,8 @@ pub struct Start {
     pub at: Vec<VarInt>,
     pub mode: VarInt,
     pub size: VarInt,
+    /// The player's mode now (`Mode` index), for the mark beside the hotbar.
+    pub current: VarInt,
 }
 
 pub static KEY: OnceLock<ToServer<Key>> = OnceLock::new();

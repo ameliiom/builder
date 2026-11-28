@@ -62,7 +62,7 @@
     {
       "id": "builder_shapes",
       "title": "builder.node.shapes",
-      "icon": "minecraft:scaffolding",
+      "icon": "minecraft:brick_wall",
       "at": [
         0,
         4

@@ -1,3 +1,4 @@
+#![allow(unexpected_cfgs)]
 //! The server: each player's mode, their first block, and the shape it fills when they place the
 //! second. Each block goes in as the first one was placed (its state copied), only into a place
 //! that may take it (replaceable, nobody standing in it, the player may build there), paid from
@@ -168,7 +169,14 @@ fn step(host: &mut dyn ServerHost, job: &mut Job) -> bool {
         if !free || occupied(&*host, level, pos) {
             continue;
         }
-        let payment = if creative { None } else { payer(&*host, p, &job.item) };
+        #[allow(unused_mut)]
+        let mut payment = if creative { None } else { payer(&*host, p, &job.item) };
+        // Out of blocks: with Storage installed, a stack comes from the joined chests around
+        // (Storage's own network, one transaction), and the shape keeps going.
+        #[cfg(feature = "storage")]
+        if !creative && payment.is_none() && storage::api::refill(host, p, &job.item, 64) > 0 {
+            payment = payer(&*host, p, &job.item);
+        }
         if !creative && payment.is_none() {
             return false;
         }

@@ -1,6 +1,6 @@
 id = "builder"
 name = "Builder"
-version = "0.3.3"
+version = "0.4.0"
 description = "Place a block, then another further on: a line, a wall or a floor of it fills the space between."
 authors = ["ameliiom"]
 license = "MIT"
@@ -11,6 +11,8 @@ capabilities = ["registries"]
 [dependencies]
 # The shared code of ameliiom's mods (settings, comforts, inventory, outline, ...).
 kit = "^0.1"
+# Storage, when installed, refills a shape that ran out of blocks from the joined chests around.
+storage = { version = "^0.9", optional = true }
 
 [native]
 game = "26.3"
